@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="采购对账清单" />
+  <title>采购对账清单</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --border-soft: #f0f2f5;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #0f172a;
+      --blue: #0b4a8c;
+      --green: #15803d;
+      --red: #dc2626;
+      --row-hover: #f9fafb;
+      --checked-bg: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .title-wrap {
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .meta-lines {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      word-break: break-word;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .progress-bar {
+      width: 140px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    button:hover { background: #f3f4f6; }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover { background: #1e293b; }
+
+    button.small {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    button.danger {
+      color: var(--red);
+      border-color: #fecaca;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toggles label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Main Panel */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .cat-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #f3f6fa;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel .cat-block:first-child .cat-header {
+      border-top: none;
+    }
+
+    .cat-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      word-break: break-word;
+    }
+
+    .cat-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Table - strictly zero horizontal scroll */
+    table.list-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.list-table thead th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      overflow-wrap: break-word;
+    }
+
+    table.list-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    table.list-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.list-table tbody tr:hover {
+      background: var(--row-hover);
+    }
+
+    table.list-table tbody tr.is-checked {
+      background: var(--checked-bg);
+      color: #9ca3af;
+    }
+
+    table.list-table tbody tr.is-checked .item-name {
+      text-decoration: line-through;
+      color: #9ca3af;
+    }
+
+    .col-chk { width: 38px; text-align: center; }
+    .col-name { width: 26%; }
+    .col-qty { width: 7%; text-align: center; }
+    .col-before { width: 10%; text-align: right; font-variant-numeric: tabular-nums; }
+    .col-after { width: 10%; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .col-diff { width: 10%; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .col-note { width: auto; color: var(--muted); font-size: 12.5px; }
+
+    th.col-qty, th.col-chk { text-align: center; }
+    th.col-before, th.col-after, th.col-diff { text-align: right; }
+
+    .hide-notes .col-note { display: none; }
+    .hide-notes .col-name { width: 45%; }
+
+    .diff-pos { color: var(--red); }
+    .diff-neg { color: var(--green); }
+    .diff-zero { color: #9ca3af; font-weight: 400; }
+
+    /* Custom Checkbox */
+    .chk-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .is-checked .chk-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    /* Summary Table */
+    .summary-header {
+      padding: 10px 12px;
+      background: #0b3566;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    tr.highlight-row td {
+      background: #fef9c3;
+      font-weight: 700;
+      border-top: 1px solid #fde047;
+    }
+
+    /* Notes / Conclusion */
+    .conclusion {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .conclusion-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .conclusion ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .conclusion li {
+      margin-bottom: 4px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0 0 16px;
+      font-size: 13px;
+    }
+
+    .empty-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-body textarea {
+      width: 100%;
+      min-height: 280px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #f9fafb;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .saved-item-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .saved-item-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      word-break: break-word;
+    }
+
+    .saved-item-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .compact table.list-table td {
+      padding: 5px 6px;
+      font-size: 13px;
+    }
+
+    /* Mobile Portrait Responsive Card Layout - Zero Horizontal Scroll */
+    @media (max-width: 700px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      table.list-table thead { display: none; }
+
+      table.list-table,
+      table.list-table tbody,
+      table.list-table tr,
+      table.list-table td {
+        display: block;
+        width: 100% !important;
+      }
+
+      table.list-table tbody tr {
+        display: grid;
+        grid-template-columns: 34px 1fr auto;
+        grid-template-areas:
+          "chk name prices"
+          "chk note note";
+        column-gap: 8px;
+        row-gap: 3px;
+        padding: 10px 10px;
+        border-bottom: 1px solid var(--border-soft);
+        align-items: start;
+      }
+
+      table.list-table tbody tr.summary-row {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "name prices"
+          "note note";
+      }
+
+      table.list-table tbody tr.summary-row td.col-chk {
+        display: none !important;
+      }
+
+      table.list-table td {
+        border: none;
+        padding: 0;
+        text-align: left !important;
+      }
+
+      td.col-chk { grid-area: chk; padding-top: 1px; }
+      td.col-name { grid-area: name; font-weight: 600; font-size: 14px; }
+      td.col-qty { display: none !important; }
+      td.col-before, td.col-after, td.col-diff { display: none !important; }
+      td.col-mobile-prices {
+        grid-area: prices;
+        text-align: right !important;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      td.col-note { grid-area: note; font-size: 12px; color: var(--muted); }
+      .hide-notes td.col-note { display: none !important; }
+    }
+
+    @media (min-width: 701px) {
+      td.col-mobile-prices { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="topbar">
+      <div class="title-wrap">
+        <h1 class="title" id="docTitle">采购对账清单</h1>
+        <div class="meta-lines" id="metaLines"></div>
+        <div class="progress-row" id="progressRow" style="display:none;">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <span class="progress-text" id="progressText">已核对 0 / 0 项</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="btnPaste">粘贴新清单</button>
+        <button id="btnCompact">切紧凑模式</button>
+        <button id="btnSaved">已存(0)</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid" style="display:none;"></div>
+
+    <div class="toolbar" id="toolbar" style="display:none;">
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="unchecked">未核对</button>
+        <button class="filter-btn" data-filter="checked">已核对</button>
+        <button class="filter-btn" data-filter="diff">仅看差价</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="chkSink" /> 已勾沉底</label>
+        <label><input type="checkbox" id="chkNotes" checked /> 显示备注</label>
+        <button class="small" id="btnReset">重置勾选</button>
+      </div>
+    </div>
+
+    <div id="contentRoot"></div>
+  </div>
+
+  <!-- Paste Modal -->
+  <div class="modal-backdrop" id="pasteModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>粘贴纯文本清单</span>
+        <button class="small" id="btnClosePaste">关闭</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="pasteInput" placeholder="在这里粘贴清单纯文本（支持用 ｜ 或 | 分隔列、用 【分类名】 分组，数据仅保存在你的本机浏览器中）..."></textarea>
+      </div>
+      <div class="modal-foot">
+        <div style="display:flex;gap:8px;">
+          <button class="small" id="btnLoadSample">填入示例</button>
+          <button class="small" id="btnClearInput">清空</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btnSaveAndRender">保存并载入</button>
+          <button class="primary" id="btnRenderOnly">立即载入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Lists Modal -->
+  <div class="modal-backdrop" id="savedModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>本机已存清单</span>
+        <button class="small" id="btnCloseSaved">关闭</button>
+      </div>
+      <div class="modal-body" id="savedListContainer"></div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:#6b7280;">所有记录仅存于当前设备的浏览器缓存（localStorage）</span>
+        <button class="small" id="btnCloseSaved2">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_CURRENT = 'grocery_checklist_current_v2';
+      const STORAGE_SAVED = 'grocery_checklist_saved_v2';
+      const STORAGE_PREFS = 'grocery_checklist_prefs_v2';
+
+      const SAMPLE_TEXT = `超市采购对账示例清单
+订单号: #DEMO-001 | 配送时间: 2026年12月20日 15:00 - 17:00
+状态: 示例演示（点击右上角「粘贴新清单」替换为你的真实清单）
+商品总数: 4种 / 5件 (示例) | 下单预估 (Before): 15.00 € | 配送实收 (After): 15.40 € | 实付差额 (Diff): +0.40 € (生鲜称重差异)
+
+分类与商品名称｜数量｜下单预估 (Before)｜配送实收 (After)｜差额 (Diff)｜单价 / 备注
+
+【蔬果类】小计: 2种 2件 | 下单 5.00€ → 实收 5.40€ (净差额 +0.40€)
+有机小橘子 1000g｜×1｜3.00€｜3.60€｜+0.60€｜3.00€/kg・称重约 1.20 kg
+脆甜苹果 1000g｜×1｜2.00€｜1.80€｜-0.20€｜2.00€/kg・称重约 900 g
+
+【日用主食】小计: 2种 3件 | 下单 10.00€ → 实收 10.00€ (净差额 0.00€)
+全脂鲜牛奶 1L｜×2｜4.00€｜4.00€｜—｜2.00€/L・定容标品
+意大利面 500g｜×1｜6.00€｜6.00€｜—｜特价标品
+
+【账单汇总与优惠券抵扣核对】
+商品折后小计｜—｜15.00 €｜15.40 €｜+0.40 €｜仅称重生鲜浮动
+配送费｜—｜0.00 €｜0.00 €｜—｜满额免运费
+信用卡最终实付｜—｜15.00 €｜15.40 €｜+0.40 €｜实际扣款金额
+
+对账核对结论：
+• 本页为纯静态空白模板，不包含任何个人订单或地址信息。
+• 你粘贴的清单与勾选进度仅保存在当前设备的浏览器本地存储中。`;
+
+      let state = {
+        rawText: '',
+        checked: {},
+        currentId: null
+      };
+
+      let prefs = {
+        filter: 'all',
+        sinkChecked: false,
+        showNotes: true,
+        compact: false
+      };
+
+      const el = {
+        app: document.getElementById('app'),
+        docTitle: document.getElementById('docTitle'),
+        metaLines: document.getElementById('metaLines'),
+        progressRow: document.getElementById('progressRow'),
+        progressFill: document.getElementById('progressFill'),
+        progressText: document.getElementById('progressText'),
+        kpiGrid: document.getElementById('kpiGrid'),
+        toolbar: document.getElementById('toolbar'),
+        contentRoot: document.getElementById('contentRoot'),
+        btnPaste: document.getElementById('btnPaste'),
+        btnCompact: document.getElementById('btnCompact'),
+        btnSaved: document.getElementById('btnSaved'),
+        btnReset: document.getElementById('btnReset'),
+        chkSink: document.getElementById('chkSink'),
+        chkNotes: document.getElementById('chkNotes'),
+        filterGroup: document.getElementById('filterGroup'),
+        pasteModal: document.getElementById('pasteModal'),
+        pasteInput: document.getElementById('pasteInput'),
+        btnClosePaste: document.getElementById('btnClosePaste'),
+        btnLoadSample: document.getElementById('btnLoadSample'),
+        btnClearInput: document.getElementById('btnClearInput'),
+        btnSaveAndRender: document.getElementById('btnSaveAndRender'),
+        btnRenderOnly: document.getElementById('btnRenderOnly'),
+        savedModal: document.getElementById('savedModal'),
+        savedListContainer: document.getElementById('savedListContainer'),
+        btnCloseSaved: document.getElementById('btnCloseSaved'),
+        btnCloseSaved2: document.getElementById('btnCloseSaved2')
+      };
+
+      function loadStorage() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}');
+          prefs = Object.assign(prefs, p);
+          const cur = JSON.parse(localStorage.getItem(STORAGE_CURRENT) || 'null');
+          if (cur && typeof cur.rawText === 'string') {
+            state = Object.assign(state, cur);
+          }
+        } catch (e) {}
+      }
+
+      function saveCurrent() {
+        try {
+          localStorage.setItem(STORAGE_CURRENT, JSON.stringify(state));
+          if (state.currentId) {
+            const list = getSavedLists();
+            const idx = list.findIndex(x => x.id === state.currentId);
+            if (idx !== -1) {
+              list[idx].checked = state.checked;
+              list[idx].updatedAt = Date.now();
+              localStorage.setItem(STORAGE_SAVED, JSON.stringify(list));
+            }
+          }
+        } catch (e) {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs));
+        } catch (e) {}
+      }
+
+      function getSavedLists() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_SAVED) || '[]');
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function setSavedLists(list) {
+        try {
+          localStorage.setItem(STORAGE_SAVED, JSON.stringify(list));
+        } catch (e) {}
+        updateSavedCount();
+      }
+
+      function updateSavedCount() {
+        const list = getSavedLists();
+        el.btnSaved.textContent = `已存(${list.length})`;
+      }
+
+      function normalizeFullWidth(str) {
+        return str.replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+                  .replace(/\u3000/g, ' ');
+      }
+
+      function splitCols(line) {
+        const hasFW = line.includes('｜');
+        const rawParts = hasFW ? line.split('｜') : line.split('|');
+        return rawParts.map(s => s.trim());
+      }
+
+      function parseChecklist(rawText) {
+        const lines = rawText.replace(/\r\n/g, '\n').split('\n').map(l => l.trim());
+        const doc = {
+          title: '采购对账清单',
+          meta: [],
+          kpis: [],
+          headers: ['分类与商品名称', '数量', '下单预估', '配送实收', '差额', '备注'],
+          categories: [],
+          summaryTitle: '',
+          summaryRows: [],
+          conclusionTitle: '',
+          conclusions: []
+        };
+
+        let mode = 'header';
+        let currentCat = null;
+        let rowCounter = 0;
+
+        function ensureCat(title) {
+          const c = { title, rows: [] };
+          doc.categories.push(c);
+          currentCat = c;
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (!line) continue;
+
+          if (/^(对账核对结论|核对结论|结论|备注说明)[:：]?$/.test(line)) {
+            mode = 'conclusion';
+            doc.conclusionTitle = line.replace(/[:：]$/, '');
+            continue;
+          }
+
+          if (mode === 'conclusion') {
+            doc.conclusions.push(line.replace(/^[•\-\*]\s*/, ''));
+            continue;
+          }
+
+          if (line.startsWith('【') && line.includes('】')) {
+            if (/账单汇总|汇总与优惠|费用汇总|优惠券抵扣/.test(line)) {
+              mode = 'summary';
+              doc.summaryTitle = line.replace(/^【|】$/g, '');
+            } else {
+              mode = 'body';
+              ensureCat(line);
+            }
+            continue;
+          }
+
+          if (mode === 'header' && (line.includes('｜') || line.includes('|'))) {
+            const cols = splitCols(line);
+            if (cols.length >= 4 && /商品|名称|分类/.test(cols[0]) && /实收|下单|数量|差额/.test(line)) {
+              doc.headers = cols;
+              mode = 'body';
+              continue;
+            }
+          }
+
+          if (mode === 'header') {
+            if (doc.title === '采购对账清单' && doc.meta.length === 0 && !line.includes(':') && !line.includes('：') && !line.includes('|')) {
+              doc.title = line;
+              continue;
+            }
+            if (line.includes('|') && /商品总数|下单预估|配送实收|实付差额/.test(line)) {
+              const parts = line.split('|').map(p => p.trim()).filter(Boolean);
+              parts.forEach(p => {
+                const m = p.match(/^([^:：]+)[:：]\s*(.+)$/);
+                if (m) {
+                  const label = m[1].trim();
+                  const rest = m[2].trim();
+                  const parenIdx = rest.indexOf('(');
+                  let val = rest, sub = '';
+                  if (parenIdx > 0 && rest.endsWith(')')) {
+                    val = rest.slice(0, parenIdx).trim();
+                    sub = rest.slice(parenIdx + 1, -1).trim();
+                  }
+                  doc.kpis.push({ label, val, sub });
+                }
+              });
+              continue;
+            }
+            doc.meta.push(line);
+            continue;
+          }
+
+          if (mode === 'summary') {
+            if (line.includes('｜') || line.includes('|')) {
+              const cols = splitCols(line);
+              const row = normalizeRowCols(cols, true);
+              doc.summaryRows.push(row);
+            } else {
+              doc.conclusions.push(line);
+            }
+            continue;
+          }
+
+          if (mode === 'body') {
+            if (!currentCat) ensureCat('清单项目');
+            if (line.includes('｜') || line.includes('|')) {
+              const cols = splitCols(line);
+              const row = normalizeRowCols(cols, false);
+              row.id = `r_${rowCounter++}`;
+              currentCat.rows.push(row);
+            } else {
+              currentCat.rows.push({
+                id: `r_${rowCounter++}`,
+                name: line.replace(/^[\-\*•○]\s*/, ''),
+                qty: '',
+                before: '',
+                after: '',
+                diff: '',
+                note: ''
+              });
+            }
+          }
+        }
+
+        return doc;
+      }
+
+      function normalizeRowCols(cols, isSummary) {
+        const norm = cols.map(c => normalizeFullWidth(c));
+        if (cols.length >= 6) {
+          return {
+            name: cols[0],
+            qty: norm[1],
+            before: norm[2],
+            after: norm[3],
+            diff: norm[4],
+            note: cols.slice(5).join('｜')
+          };
+        } else if (cols.length === 5) {
+          return {
+            name: cols[0],
+            qty: '',
+            before: norm[1],
+            after: norm[2],
+            diff: norm[3],
+            note: cols[4]
+          };
+        } else if (cols.length === 4) {
+          return {
+            name: cols[0],
+            qty: norm[1],
+            before: '',
+            after: norm[2],
+            diff: '',
+            note: cols[3]
+          };
+        } else if (cols.length === 3) {
+          return {
+            name: cols[0],
+            qty: '',
+            before: '',
+            after: norm[1],
+            diff: '',
+            note: cols[2]
+          };
+        } else {
+          return {
+            name: cols[0],
+            qty: '',
+            before: '',
+            after: '',
+            diff: '',
+            note: cols.slice(1).join('｜')
+          };
+        }
+      }
+
+      function getDiffClass(diffStr) {
+        const s = (diffStr || '').trim();
+        if (!s || s === '—' || s === '-' || /^0+(\.0+)?€?$/.test(s.replace(/\s+/g, ''))) return 'diff-zero';
+        if (s.startsWith('+')) return 'diff-pos';
+        if (s.startsWith('-')) return 'diff-neg';
+        return '';
+      }
+
+      function hasNonZeroDiff(diffStr) {
+        const cls = getDiffClass(diffStr);
+        return cls === 'diff-pos' || cls === 'diff-neg';
+      }
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        el.app.classList.toggle('compact', !!prefs.compact);
+        el.app.classList.toggle('hide-notes', !prefs.showNotes);
+        el.btnCompact.textContent = prefs.compact ? '切标准模式' : '切紧凑模式';
+        el.chkSink.checked = !!prefs.sinkChecked;
+        el.chkNotes.checked = !!prefs.showNotes;
+
+        Array.from(el.filterGroup.querySelectorAll('.filter-btn')).forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === prefs.filter);
+        });
+
+        updateSavedCount();
+
+        if (!state.rawText.trim()) {
+          el.docTitle.textContent = '采购对账清单';
+          el.metaLines.innerHTML = '';
+          el.progressRow.style.display = 'none';
+          el.kpiGrid.style.display = 'none';
+          el.toolbar.style.display = 'none';
+          el.contentRoot.innerHTML = `
+            <div class="empty-state">
+              <h2>还没有载入清单</h2>
+              <p>点击下方按钮粘贴纯文本清单，自动转为严格对齐、可勾选（✔️）的整洁表格。<br/>所有内容与打勾记录仅保存在你的本机浏览器中，不会上传到任何服务器。</p>
+              <div class="empty-actions">
+                <button class="primary" id="emptyBtnPaste">粘贴新清单</button>
+                <button id="emptyBtnSample">载入示例看看效果</button>
+              </div>
+            </div>`;
+          document.getElementById('emptyBtnPaste').onclick = openPasteModal;
+          document.getElementById('emptyBtnSample').onclick = () => {
+            loadNewText(SAMPLE_TEXT, false);
+          };
+          return;
+        }
+
+        const doc = parseChecklist(state.rawText);
+        el.docTitle.textContent = doc.title;
+        el.metaLines.innerHTML = doc.meta.map(m => `<div>${esc(m)}</div>`).join('');
+
+        if (doc.kpis.length > 0) {
+          el.kpiGrid.style.display = 'grid';
+          el.kpiGrid.innerHTML = doc.kpis.map(k => {
+            const cls = k.val.startsWith('+') ? 'diff-pos' : (k.val.startsWith('-') ? 'diff-neg' : '');
+            return `<div class="kpi-card">
+              <div class="kpi-label">${esc(k.label)}</div>
+              <div class="kpi-val ${cls}">${esc(k.val)}</div>
+              ${k.sub ? `<div class="kpi-sub">${esc(k.sub)}</div>` : ''}
+            </div>`;
+          }).join('');
+        } else {
+          el.kpiGrid.style.display = 'none';
+        }
+
+        let totalItems = 0;
+        let checkedItems = 0;
+        doc.categories.forEach(c => {
+          c.rows.forEach(r => {
+            totalItems++;
+            if (state.checked[r.id]) checkedItems++;
+          });
+        });
+
+        el.progressRow.style.display = totalItems > 0 ? 'flex' : 'none';
+        const pct = totalItems ? Math.round((checkedItems / totalItems) * 100) : 0;
+        el.progressFill.style.width = `${pct}%`;
+        el.progressText.textContent = `已核对 ${checkedItems} / ${totalItems} 项 (${pct}%)`;
+        el.toolbar.style.display = totalItems > 0 ? 'flex' : 'none';
+
+        let html = '';
+
+        if (doc.categories.length > 0) {
+          html += `<div class="panel">`;
+          doc.categories.forEach((cat, catIdx) => {
+            let rows = cat.rows.slice();
+            const catTotal = rows.length;
+            const catChecked = rows.filter(r => state.checked[r.id]).length;
+
+            if (prefs.filter === 'unchecked') rows = rows.filter(r => !state.checked[r.id]);
+            else if (prefs.filter === 'checked') rows = rows.filter(r => !!state.checked[r.id]);
+            else if (prefs.filter === 'diff') rows = rows.filter(r => hasNonZeroDiff(r.diff));
+
+            if (prefs.sinkChecked) {
+              rows.sort((a, b) => (state.checked[a.id] ? 1 : 0) - (state.checked[b.id] ? 1 : 0));
+            }
+
+            if (rows.length === 0 && prefs.filter !== 'all') return;
+
+            const allChecked = catTotal > 0 && catChecked === catTotal;
+            html += `<div class="cat-block">
+              <div class="cat-header">
+                <div class="cat-title">${esc(cat.title)}</div>
+                <div class="cat-right">
+                  <span>${catChecked}/${catTotal}</span>
+                  <button class="small cat-toggle-btn" data-cat-idx="${catIdx}">${allChecked ? '取消全选' : '全选'}</button>
+                </div>
+              </div>
+              <table class="list-table">
+                <thead>
+                  <tr>
+                    <th class="col-chk">✓</th>
+                    <th class="col-name">${esc(doc.headers[0] || '商品名称')}</th>
+                    <th class="col-qty">${esc(doc.headers[1] || '数量')}</th>
+                    <th class="col-before">${esc(doc.headers[2] || '下单')}</th>
+                    <th class="col-after">${esc(doc.headers[3] || '实收')}</th>
+                    <th class="col-diff">${esc(doc.headers[4] || '差额')}</th>
+                    <th class="col-note">${esc(doc.headers[5] || '备注')}</th>
+                  </tr>
+                </thead>
+                <tbody>`;
+
+            rows.forEach(r => {
+              const isChk = !!state.checked[r.id];
+              const diffCls = getDiffClass(r.diff);
+              const qtyLabel = r.qty ? ` <span style="color:#6b7280;font-weight:400;font-size:12px;">${esc(r.qty)}</span>` : '';
+              const mobilePriceParts = [];
+              if (r.after) mobilePriceParts.push(`<strong>${esc(r.after)}</strong>`);
+              else if (r.before) mobilePriceParts.push(`<strong>${esc(r.before)}</strong>`);
+              if (hasNonZeroDiff(r.diff)) mobilePriceParts.push(`<span class="${diffCls}" style="margin-left:4px;font-size:12px;">${esc(r.diff)}</span>`);
+              else if (r.before && r.after && r.before !== r.after) mobilePriceParts.push(`<span style="color:#6b7280;font-size:11px;margin-left:4px;">原${esc(r.before)}</span>`);
+
+              html += `<tr class="${isChk ? 'is-checked' : ''}" data-row-id="${esc(r.id)}">
+                <td class="col-chk"><button class="chk-btn" type="button" aria-label="勾选">${isChk ? '✓' : ''}</button></td>
+                <td class="col-name"><span class="item-name">${esc(r.name)}</span><span class="mobile-qty-inline" style="display:none;">${qtyLabel}</span></td>
+                <td class="col-qty">${esc(r.qty)}</td>
+                <td class="col-before">${esc(r.before)}</td>
+                <td class="col-after">${esc(r.after)}</td>
+                <td class="col-diff ${diffCls}">${esc(r.diff || '—')}</td>
+                <td class="col-mobile-prices">${mobilePriceParts.join('')}${r.qty ? `<div style="font-size:11px;color:#6b7280;">${esc(r.qty)}</div>` : ''}</td>
+                <td class="col-note">${esc(r.note)}</td>
+              </tr>`;
+            });
+
+            html += `</tbody></table></div>`;
+          });
+          html += `</div>`;
+        }
+
+        if (doc.summaryRows.length > 0) {
+          html += `<div class="panel">
+            <div class="summary-header">${esc(doc.summaryTitle || '账单汇总')}</div>
+            <table class="list-table">
+              <tbody>`;
+          doc.summaryRows.forEach(r => {
+            const diffCls = getDiffClass(r.diff);
+            const isFinal = /最终实付|TOTALE PAGATO|实际扣款/i.test(r.name);
+            const mobileSummaryPrice = `${r.after ? `<strong>${esc(r.after)}</strong>` : ''}${hasNonZeroDiff(r.diff) ? ` <span class="${diffCls}" style="font-size:12px;">${esc(r.diff)}</span>` : ''}`;
+            html += `<tr class="summary-row ${isFinal ? 'highlight-row' : ''}">
+              <td class="col-chk" style="color:#9ca3af;">•</td>
+              <td class="col-name">${esc(r.name)}</td>
+              <td class="col-qty">${esc(r.qty)}</td>
+              <td class="col-before">${esc(r.before)}</td>
+              <td class="col-after">${esc(r.after)}</td>
+              <td class="col-diff ${diffCls}">${esc(r.diff || '—')}</td>
+              <td class="col-mobile-prices">${mobileSummaryPrice}</td>
+              <td class="col-note">${esc(r.note)}</td>
+            </tr>`;
+          });
+          html += `</tbody></table></div>`;
+        }
+
+        if (doc.conclusions.length > 0) {
+          html += `<div class="conclusion">
+            <div class="conclusion-title">${esc(doc.conclusionTitle || '对账说明')}</div>
+            <ul>${doc.conclusions.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+          </div>`;
+        }
+
+        el.contentRoot.innerHTML = html;
+
+        el.contentRoot.querySelectorAll('tr[data-row-id]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            const id = tr.dataset.rowId;
+            state.checked[id] = !state.checked[id];
+            saveCurrent();
+            render();
+          });
+        });
+
+        el.contentRoot.querySelectorAll('.cat-toggle-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const cat = doc.categories[Number(btn.dataset.catIdx)];
+            if (!cat) return;
+            const allDone = cat.rows.every(r => state.checked[r.id]);
+            cat.rows.forEach(r => { state.checked[r.id] = !allDone; });
+            saveCurrent();
+            render();
+          });
+        });
+      }
+
+      function loadNewText(text, saveToLibrary) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+        state.rawText = clean;
+        state.checked = {};
+        state.currentId = null;
+
+        if (saveToLibrary) {
+          const doc = parseChecklist(clean);
+          const id = 'list_' + Date.now();
+          state.currentId = id;
+          const list = getSavedLists();
+          list.unshift({
+            id,
+            title: doc.title || '未命名清单',
+            rawText: clean,
+            checked: {},
+            updatedAt: Date.now()
+          });
+          setSavedLists(list);
+        }
+
+        saveCurrent();
+        closePasteModal();
+        render();
+      }
+
+      function openPasteModal() {
+        el.pasteInput.value = '';
+        el.pasteModal.classList.add('open');
+        setTimeout(() => el.pasteInput.focus(), 50);
+      }
+
+      function closePasteModal() {
+        el.pasteModal.classList.remove('open');
+      }
+
+      function openSavedModal() {
+        const list = getSavedLists();
+        if (list.length === 0) {
+          el.savedListContainer.innerHTML = `<div style="text-align:center;color:#6b7280;padding:24px 0;">暂无已存清单。粘贴新清单时点「保存并载入」即可存到这里。</div>`;
+        } else {
+          el.savedListContainer.innerHTML = list.map(item => {
+            const d = new Date(item.updatedAt || Date.now());
+            const ts = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+            const doneCount = Object.values(item.checked || {}).filter(Boolean).length;
+            return `<div class="saved-item">
+              <div class="saved-item-info" data-open-id="${esc(item.id)}">
+                <div class="saved-item-title">${esc(item.title)}</div>
+                <div class="saved-item-meta">更新于 ${ts} · 已勾 ${doneCount} 项</div>
+              </div>
+              <button class="small danger" data-del-id="${esc(item.id)}">删除</button>
+            </div>`;
+          }).join('');
+
+          el.savedListContainer.querySelectorAll('[data-open-id]').forEach(node => {
+            node.onclick = () => {
+              const target = getSavedLists().find(x => x.id === node.dataset.openId);
+              if (target) {
+                state = { rawText: target.rawText, checked: target.checked || {}, currentId: target.id };
+                saveCurrent();
+                el.savedModal.classList.remove('open');
+                render();
+              }
+            };
+          });
+
+          el.savedListContainer.querySelectorAll('[data-del-id]').forEach(btn => {
+            btn.onclick = () => {
+              const id = btn.dataset.delId;
+              const next = getSavedLists().filter(x => x.id !== id);
+              if (state.currentId === id) state.currentId = null;
+              setSavedLists(next);
+              openSavedModal();
+            };
+          });
+        }
+        el.savedModal.classList.add('open');
+      }
+
+      el.btnPaste.onclick = openPasteModal;
+      el.btnClosePaste.onclick = closePasteModal;
+      el.pasteModal.onclick = (e) => { if (e.target === el.pasteModal) closePasteModal(); };
+      el.btnLoadSample.onclick = () => { el.pasteInput.value = SAMPLE_TEXT; };
+      el.btnClearInput.onclick = () => { el.pasteInput.value = ''; el.pasteInput.focus(); };
+      el.btnRenderOnly.onclick = () => loadNewText(el.pasteInput.value, false);
+      el.btnSaveAndRender.onclick = () => loadNewText(el.pasteInput.value, true);
+
+      el.btnSaved.onclick = openSavedModal;
+      el.btnCloseSaved.onclick = () => el.savedModal.classList.remove('open');
+      el.btnCloseSaved2.onclick = () => el.savedModal.classList.remove('open');
+      el.savedModal.onclick = (e) => { if (e.target === el.savedModal) el.savedModal.classList.remove('open'); };
+
+      el.btnCompact.onclick = () => {
+        prefs.compact = !prefs.compact;
+        savePrefs();
+        render();
+      };
+
+      el.chkSink.onchange = () => {
+        prefs.sinkChecked = el.chkSink.checked;
+        savePrefs();
+        render();
+      };
+
+      el.chkNotes.onchange = () => {
+        prefs.showNotes = el.chkNotes.checked;
+        savePrefs();
+        render();
+      };
+
+      el.btnReset.onclick = () => {
+        if (!confirm('确定清空当前清单的所有勾选记录吗？')) return;
+        state.checked = {};
+        saveCurrent();
+        render();
+      };
+
+      el.filterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        prefs.filter = btn.dataset.filter;
+        savePrefs();
+        render();
+      });
+
+      loadStorage();
+      render();
+    })();
+  </script>
+</body>
+</html>
