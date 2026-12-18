@@ -40,7 +40,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Full-width Deep Navy Hero Header (matching Image 2) */
+    /* Full-width Deep Navy Hero Header */
     .hero-bar {
       background: linear-gradient(180deg, #0b2559 0%, #0d2b66 100%);
       color: #ffffff;
@@ -177,7 +177,7 @@
       border-color: #fecaca;
     }
 
-    /* Full-width Sticky Filter Bar (matching Image 2) */
+    /* Full-width Sticky Filter Bar */
     .filter-bar {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
@@ -320,7 +320,7 @@
       word-break: break-word;
     }
 
-    /* Individual Category Cards (matching Image 2) */
+    /* Individual Category Cards */
     .cat-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -370,7 +370,7 @@
       flex-shrink: 0;
     }
 
-    /* Fixed-Layout Table with Deep Navy Header - Strictly Zero Horizontal Scroll */
+    /* Fixed-Layout Table with Strict Header-to-Cell Alignment */
     table.list-table {
       width: 100%;
       border-collapse: collapse;
@@ -383,7 +383,6 @@
       font-size: 12.5px;
       font-weight: 600;
       padding: 10px 8px;
-      text-align: left;
       overflow-wrap: break-word;
       vertical-align: middle;
     }
@@ -423,17 +422,65 @@
       color: #94a3b8;
     }
 
-    .col-chk { width: 42px; text-align: center; }
+    /* Column Widths */
+    .col-chk { width: 42px; }
     .col-name { width: 25%; }
-    .col-qty { width: 7%; text-align: center; }
-    .col-before { width: 10%; text-align: right; font-variant-numeric: tabular-nums; color: #334155; }
-    .col-after { width: 10%; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text); }
-    .col-diff { width: 10%; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-    .col-note { width: auto; color: var(--text-sub); font-size: 12.5px; padding-right: 14px !important; }
+    .col-qty { width: 7%; }
+    .col-before { width: 10%; }
+    .col-after { width: 10%; }
+    .col-diff { width: 10%; }
+    .col-note { width: auto; }
 
-    th.col-chk, th.col-qty { text-align: center; }
-    th.col-before, th.col-after, th.col-diff { text-align: right; color: #ffffff !important; font-weight: 600 !important; }
-    th.col-note { color: #ffffff !important; font-size: 12.5px !important; }
+    /* Synchronized Alignment for BOTH thead th and tbody td */
+    table.list-table th.col-chk,
+    table.list-table td.col-chk,
+    table.list-table th.col-qty,
+    table.list-table td.col-qty {
+      text-align: center;
+    }
+
+    table.list-table th.col-name,
+    table.list-table td.col-name {
+      text-align: left;
+    }
+
+    table.list-table th.col-before,
+    table.list-table td.col-before,
+    table.list-table th.col-after,
+    table.list-table td.col-after,
+    table.list-table th.col-diff,
+    table.list-table td.col-diff {
+      text-align: right;
+    }
+
+    table.list-table th.col-note,
+    table.list-table td.col-note {
+      text-align: left;
+      padding-left: 18px;
+      padding-right: 14px;
+    }
+
+    /* Cell Typography */
+    table.list-table tbody td.col-before {
+      font-variant-numeric: tabular-nums;
+      color: #334155;
+    }
+
+    table.list-table tbody td.col-after {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    table.list-table tbody td.col-diff {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    table.list-table tbody td.col-note {
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
 
     .hide-notes .col-note { display: none; }
     .hide-notes .col-name { width: 46%; }
@@ -442,7 +489,7 @@
     .diff-neg { color: var(--green) !important; }
     .diff-zero { color: #94a3b8 !important; font-weight: 400 !important; }
 
-    /* Rounded Square Checkbox (matching Image 2) */
+    /* Rounded Square Checkbox */
     .chk-box {
       width: 20px;
       height: 20px;
@@ -512,6 +559,12 @@
     .compact table.list-table td {
       padding: 6px 8px;
       font-size: 13px;
+    }
+
+    .compact table.list-table th.col-note,
+    .compact table.list-table td.col-note {
+      padding-left: 18px;
+      padding-right: 14px;
     }
 
     .compact .cat-head {
@@ -689,23 +742,26 @@
         display: none !important;
       }
 
-      table.list-table td {
+      table.list-table tbody td {
         border: none;
         padding: 0 !important;
         text-align: left !important;
       }
 
-      td.col-chk { grid-area: chk; padding-top: 1px !important; }
-      td.col-name { grid-area: name; font-weight: 600; font-size: 14px; }
-      td.col-qty, td.col-before, td.col-after, td.col-diff { display: none !important; }
-      td.col-mobile-prices {
+      table.list-table tbody td.col-chk { grid-area: chk; padding-top: 1px !important; }
+      table.list-table tbody td.col-name { grid-area: name; font-weight: 600; font-size: 14px; }
+      table.list-table tbody td.col-qty,
+      table.list-table tbody td.col-before,
+      table.list-table tbody td.col-after,
+      table.list-table tbody td.col-diff { display: none !important; }
+      table.list-table tbody td.col-mobile-prices {
         grid-area: prices;
         text-align: right !important;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
       }
-      td.col-note { grid-area: note; font-size: 12px; color: var(--text-sub); }
-      .hide-notes td.col-note { display: none !important; }
+      table.list-table tbody td.col-note { grid-area: note; font-size: 12px; color: var(--text-sub); }
+      .hide-notes table.list-table tbody td.col-note { display: none !important; }
     }
 
     @media (min-width: 721px) {
@@ -985,7 +1041,6 @@
             continue;
           }
 
-          // Check KPI line BEFORE table header
           if (mode === 'header' && isKpiLine(line)) {
             const parts = line.split(/[|｜]/).map(p => p.trim()).filter(Boolean);
             parts.forEach(p => {
@@ -1005,7 +1060,6 @@
             continue;
           }
 
-          // Check column header line (only outside summary section)
           if (mode !== 'summary' && isTableHeaderLine(line)) {
             doc.headers = splitCols(line);
             if (mode === 'header') mode = 'body';
