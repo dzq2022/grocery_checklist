@@ -22,6 +22,8 @@
       --text-sub: #64748b;
       --green: #15803d;
       --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
       --row-hover: #f8fafc;
       --checked-bg: #f8fafc;
     }
@@ -117,7 +119,7 @@
       padding: 6px 12px;
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
       white-space: nowrap;
     }
 
@@ -174,7 +176,12 @@
 
     button.danger {
       color: var(--red);
-      border-color: #fecaca;
+      border-color: var(--red-border);
+      background: #ffffff;
+    }
+
+    button.danger:hover {
+      background: var(--red-soft);
     }
 
     /* Full-width Sticky Filter Bar */
@@ -200,6 +207,7 @@
     .filter-group {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
     }
 
@@ -211,6 +219,9 @@
       border-radius: 7px;
       font-size: 13px;
       font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .filter-btn:hover {
@@ -222,6 +233,36 @@
       background: var(--navy);
       color: #ffffff;
       font-weight: 600;
+    }
+
+    .filter-btn.filter-issue-btn.has-issues {
+      color: var(--red);
+    }
+
+    .filter-btn.filter-issue-btn.active {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .issue-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--red);
+      color: #ffffff;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-btn.active .issue-count-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
     }
 
     .toggles {
@@ -399,16 +440,17 @@
       border-bottom: none;
     }
 
-    table.list-table tbody tr {
+    table.list-table tbody tr.item-row {
       cursor: pointer;
       transition: background 0.1s;
     }
 
-    table.list-table tbody tr.summary-row {
+    table.list-table tbody tr.summary-row,
+    table.list-table tbody tr.issue-drawer-row {
       cursor: default;
     }
 
-    table.list-table tbody tr:hover {
+    table.list-table tbody tr.item-row:hover {
       background: var(--row-hover);
     }
 
@@ -422,9 +464,22 @@
       color: #94a3b8;
     }
 
+    /* Highlighted Issue Row */
+    table.list-table tbody tr.has-issue {
+      background: #fff5f5 !important;
+    }
+
+    table.list-table tbody tr.has-issue:hover {
+      background: #fee2e2 !important;
+    }
+
+    table.list-table tbody tr.has-issue.drawer-open td {
+      border-bottom-color: transparent;
+    }
+
     /* Column Widths */
     .col-chk { width: 42px; }
-    .col-name { width: 25%; }
+    .col-name { width: 26%; }
     .col-qty { width: 7%; }
     .col-before { width: 10%; }
     .col-after { width: 10%; }
@@ -460,6 +515,156 @@
       padding-right: 14px;
     }
 
+    /* Item Name Cell + Subtle Flag Button */
+    .name-cell-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .name-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .issue-mini-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #fee2e2;
+      color: var(--red);
+      border: 1px solid var(--red-border);
+      vertical-align: 1px;
+      text-decoration: none !important;
+    }
+
+    .flag-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    tr.item-row:hover .flag-btn {
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      background: #ffffff;
+    }
+
+    .flag-btn:hover {
+      color: var(--red) !important;
+      border-color: var(--red-border) !important;
+      background: var(--red-soft) !important;
+    }
+
+    .flag-btn.active {
+      background: var(--red) !important;
+      border-color: var(--red) !important;
+      color: #ffffff !important;
+    }
+
+    .issue-collapsed-preview {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #b91c1c;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    /* Inline Expandable Issue Drawer */
+    table.list-table tbody tr.issue-drawer-row td {
+      background: #fff5f5;
+      padding: 0 14px 12px 42px;
+      border-bottom: 1px solid #fecaca;
+    }
+
+    .issue-drawer {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .issue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .issue-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .issue-chip:hover {
+      border-color: #fca5a5;
+      background: #fff5f5;
+      color: #b91c1c;
+    }
+
+    .issue-chip.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .issue-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .issue-note-input {
+      flex: 1 1 220px;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .issue-note-input:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+    }
+
+    .issue-drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     /* Cell Typography */
     table.list-table tbody td.col-before {
       font-variant-numeric: tabular-nums;
@@ -483,7 +688,7 @@
     }
 
     .hide-notes .col-note { display: none; }
-    .hide-notes .col-name { width: 46%; }
+    .hide-notes .col-name { width: 47%; }
 
     .diff-pos { color: var(--red) !important; }
     .diff-neg { color: var(--green) !important; }
@@ -567,6 +772,10 @@
       padding-right: 14px;
     }
 
+    .compact table.list-table tbody tr.issue-drawer-row td {
+      padding: 0 14px 10px 42px;
+    }
+
     .compact .cat-head {
       padding: 8px 14px;
     }
@@ -583,6 +792,7 @@
       padding: 44px 20px;
       text-align: center;
       color: var(--text-sub);
+      margin-bottom: 16px;
     }
 
     .empty-state h2 {
@@ -718,7 +928,7 @@
         width: 100% !important;
       }
 
-      table.list-table tbody tr {
+      table.list-table tbody tr.item-row {
         display: grid;
         grid-template-columns: 32px 1fr auto;
         grid-template-areas:
@@ -731,18 +941,41 @@
         align-items: start;
       }
 
+      table.list-table tbody tr.item-row.has-issue.drawer-open {
+        border-bottom: none;
+        padding-bottom: 6px;
+      }
+
+      table.list-table tbody tr.issue-drawer-row {
+        display: block !important;
+        padding: 0 12px 10px 12px;
+        background: #fff5f5;
+        border-bottom: 1px solid #fecaca;
+      }
+
+      table.list-table tbody tr.issue-drawer-row td {
+        padding: 0 !important;
+        border: none !important;
+      }
+
       table.list-table tbody tr.summary-row {
+        display: grid;
         grid-template-columns: 1fr auto;
         grid-template-areas:
           "name prices"
           "note note";
+        column-gap: 8px;
+        row-gap: 3px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-soft);
       }
 
       table.list-table tbody tr.summary-row td.col-chk {
         display: none !important;
       }
 
-      table.list-table tbody td {
+      table.list-table tbody tr.item-row td,
+      table.list-table tbody tr.summary-row td {
         border: none;
         padding: 0 !important;
         text-align: left !important;
@@ -762,6 +995,12 @@
       }
       table.list-table tbody td.col-note { grid-area: note; font-size: 12px; color: var(--text-sub); }
       .hide-notes table.list-table tbody td.col-note { display: none !important; }
+
+      .flag-btn {
+        color: #94a3b8;
+        border-color: #e2e8f0;
+        background: #ffffff;
+      }
     }
 
     @media (min-width: 721px) {
@@ -794,6 +1033,9 @@
           <button class="filter-btn" data-filter="unchecked">未核对</button>
           <button class="filter-btn" data-filter="checked">已核对</button>
           <button class="filter-btn" data-filter="diff">仅看差价</button>
+          <button class="filter-btn filter-issue-btn" data-filter="issues" id="btnFilterIssues">
+            待联系 <span class="issue-count-badge" id="issueCountBadge" style="display:none;">0</span>
+          </button>
         </div>
         <div class="toggles">
           <label><input type="checkbox" id="chkSink" /> 已勾沉底</label>
@@ -819,7 +1061,7 @@
         <button class="btn-navy-ghost small" id="btnClosePaste">关闭</button>
       </div>
       <div class="modal-body">
-        <textarea id="pasteInput" placeholder="在这里粘贴清单纯文本（所有内容与勾选进度仅保存在当前设备的浏览器中，不会上传到任何服务器）..."></textarea>
+        <textarea id="pasteInput" placeholder="在这里粘贴清单纯文本（所有内容、勾选与异常记录仅保存在当前设备的浏览器中，不会上传到任何服务器）..."></textarea>
       </div>
       <div class="modal-foot">
         <div style="display:flex;gap:8px;">
@@ -854,6 +1096,7 @@
       const STORAGE_CURRENT = 'grocery_checklist_current_v3';
       const STORAGE_SAVED = 'grocery_checklist_saved_v3';
       const STORAGE_PREFS = 'grocery_checklist_prefs_v3';
+      const ISSUE_TAGS = ['缺件/少发', '破损/变质', '重量不符', '折扣漏算', '发错货'];
 
       const SAMPLE_TEXT = `超市采购对账示例清单・跨期核对表
 订单号: #DEMO-001 | 配送时间: 2026年12月20日 (周日) 15:00 - 17:00 | 送货地址: 示例地址
@@ -877,9 +1120,9 @@
 
 对账核对结论：
 • 本页为纯静态空白模板，不含任何真实个人订单或地址信息。
-• 你粘贴的清单与勾选状态仅保存在当前设备的浏览器本地存储中。`;
+• 你粘贴的清单、勾选与异常记录仅保存在当前设备的浏览器本地存储中。`;
 
-      let state = { rawText: '', checked: {}, currentId: null };
+      let state = { rawText: '', checked: {}, issues: {}, currentId: null };
       let prefs = { filter: 'all', sinkChecked: false, showNotes: true, compact: false };
 
       const el = {
@@ -895,6 +1138,8 @@
         btnPaste: document.getElementById('btnPaste'),
         btnSaved: document.getElementById('btnSaved'),
         btnReset: document.getElementById('btnReset'),
+        btnFilterIssues: document.getElementById('btnFilterIssues'),
+        issueCountBadge: document.getElementById('issueCountBadge'),
         chkSink: document.getElementById('chkSink'),
         chkNotes: document.getElementById('chkNotes'),
         chkCompact: document.getElementById('chkCompact'),
@@ -918,7 +1163,8 @@
           prefs = Object.assign(prefs, p);
           const cur = JSON.parse(localStorage.getItem(STORAGE_CURRENT) || localStorage.getItem('grocery_checklist_current_v2') || 'null');
           if (cur && typeof cur.rawText === 'string') {
-            state = Object.assign(state, cur);
+            state = Object.assign({ rawText: '', checked: {}, issues: {}, currentId: null }, cur);
+            if (!state.issues || typeof state.issues !== 'object') state.issues = {};
           }
         } catch (e) {}
       }
@@ -931,6 +1177,7 @@
             const idx = list.findIndex(x => x.id === state.currentId);
             if (idx !== -1) {
               list[idx].checked = state.checked;
+              list[idx].issues = state.issues;
               list[idx].updatedAt = Date.now();
               localStorage.setItem(STORAGE_SAVED, JSON.stringify(list));
             }
@@ -955,6 +1202,10 @@
 
       function updateSavedCount() {
         el.btnSaved.textContent = `已存清单 (${getSavedLists().length})`;
+      }
+
+      function hasIssue(id) {
+        return !!(state.issues && state.issues[id]);
       }
 
       function normalizeFullWidth(str) {
@@ -1143,6 +1394,13 @@
         return segs.map(s => `<span>${esc(s)}</span>`).join('<span class="meta-sep">|</span>');
       }
 
+      function formatIssuePreview(issue) {
+        const parts = [];
+        if (issue.tags && issue.tags.length > 0) parts.push(issue.tags.join(' / '));
+        if (issue.note && issue.note.trim()) parts.push(issue.note.trim());
+        return parts.join('：');
+      }
+
       function render() {
         el.app.classList.toggle('compact', !!prefs.compact);
         el.app.classList.toggle('hide-notes', !prefs.showNotes);
@@ -1165,7 +1423,7 @@
           el.contentRoot.innerHTML = `
             <div class="empty-state">
               <h2>还没有载入清单</h2>
-              <p>点击「粘贴新清单」粘贴纯文本，自动转为严格对齐、可勾选（✓）的整洁对账表。<br/>所有内容与打勾进度仅保存在你的本机浏览器缓存中，不会上传到任何服务器。</p>
+              <p>点击「粘贴新清单」粘贴纯文本，自动转为严格对齐、可勾选（✓）并可标记异常的整洁对账表。<br/>所有内容、勾选与异常记录仅保存在你的本机浏览器缓存中，不会上传到任何服务器。</p>
               <div class="empty-actions">
                 <button class="btn-yellow" id="emptyBtnPaste">粘贴新清单</button>
                 <button id="emptyBtnSample">载入示例看看效果</button>
@@ -1200,11 +1458,21 @@
           el.kpiGrid.style.display = 'none';
         }
 
-        let totalItems = 0, checkedItems = 0;
+        let totalItems = 0, checkedItems = 0, issueCount = 0;
         doc.categories.forEach(c => c.rows.forEach(r => {
           totalItems++;
           if (state.checked[r.id]) checkedItems++;
+          if (hasIssue(r.id)) issueCount++;
         }));
+
+        // Update issue filter badge
+        el.btnFilterIssues.classList.toggle('has-issues', issueCount > 0);
+        if (issueCount > 0) {
+          el.issueCountBadge.style.display = 'inline-flex';
+          el.issueCountBadge.textContent = String(issueCount);
+        } else {
+          el.issueCountBadge.style.display = 'none';
+        }
 
         el.progressRow.style.display = totalItems > 0 ? 'flex' : 'none';
         const pct = totalItems ? Math.round((checkedItems / totalItems) * 100) : 0;
@@ -1212,7 +1480,9 @@
         el.progressText.textContent = `已核对 ${checkedItems} / ${totalItems} 项`;
         el.toolbar.style.display = totalItems > 0 ? 'block' : 'none';
 
+        const drawerColSpan = prefs.showNotes ? 7 : 6;
         let html = '';
+        let renderedCategories = 0;
 
         doc.categories.forEach((cat, catIdx) => {
           let rows = cat.rows.slice();
@@ -1222,12 +1492,18 @@
           if (prefs.filter === 'unchecked') rows = rows.filter(r => !state.checked[r.id]);
           else if (prefs.filter === 'checked') rows = rows.filter(r => !!state.checked[r.id]);
           else if (prefs.filter === 'diff') rows = rows.filter(r => hasNonZeroDiff(r.diff));
+          else if (prefs.filter === 'issues') rows = rows.filter(r => hasIssue(r.id));
 
           if (prefs.sinkChecked) {
-            rows.sort((a, b) => (state.checked[a.id] ? 1 : 0) - (state.checked[b.id] ? 1 : 0));
+            rows.sort((a, b) => {
+              const aSunk = (state.checked[a.id] && !hasIssue(a.id)) ? 1 : 0;
+              const bSunk = (state.checked[b.id] && !hasIssue(b.id)) ? 1 : 0;
+              return aSunk - bSunk;
+            });
           }
 
           if (rows.length === 0 && prefs.filter !== 'all') return;
+          renderedCategories++;
 
           const allChecked = catTotal > 0 && catChecked === catTotal;
           html += `<section class="cat-card">
@@ -1257,15 +1533,33 @@
 
           rows.forEach(r => {
             const isChk = !!state.checked[r.id];
+            const issue = state.issues[r.id] || null;
+            const isFlagged = !!issue;
+            const isOpen = !!(issue && issue.open);
             const diffCls = getDiffClass(r.diff);
             const mobilePriceParts = [];
             if (r.after) mobilePriceParts.push(`<strong>${esc(r.after)}</strong>`);
             else if (r.before) mobilePriceParts.push(`<strong>${esc(r.before)}</strong>`);
             if (hasNonZeroDiff(r.diff)) mobilePriceParts.push(`<span class="${diffCls}" style="margin-left:5px;font-size:12px;">${esc(r.diff)}</span>`);
 
-            html += `<tr class="${isChk ? 'is-checked' : ''}" data-row-id="${esc(r.id)}">
+            const previewText = (isFlagged && !isOpen) ? formatIssuePreview(issue) : '';
+            const rowClasses = ['item-row'];
+            if (isChk) rowClasses.push('is-checked');
+            if (isFlagged) rowClasses.push('has-issue');
+            if (isOpen) rowClasses.push('drawer-open');
+
+            html += `<tr class="${rowClasses.join(' ')}" data-row-id="${esc(r.id)}">
               <td class="col-chk"><span class="chk-box">${isChk ? '✓' : ''}</span></td>
-              <td class="col-name"><span class="item-name">${esc(r.name)}</span></td>
+              <td class="col-name">
+                <div class="name-cell-wrap">
+                  <div class="name-main">
+                    <span class="item-name">${esc(r.name)}</span>
+                    ${isFlagged ? `<span class="issue-mini-badge">待联系</span>` : ''}
+                  </div>
+                  <button type="button" class="flag-btn ${isFlagged ? 'active' : ''}" data-flag-id="${esc(r.id)}" title="${isFlagged ? '展开/收起异常备注' : '标记异常'}">!</button>
+                </div>
+                ${previewText ? `<div class="issue-collapsed-preview" data-expand-id="${esc(r.id)}">${esc(previewText)}</div>` : ''}
+              </td>
               <td class="col-qty">${esc(r.qty)}</td>
               <td class="col-before">${esc(r.before)}</td>
               <td class="col-after">${esc(r.after)}</td>
@@ -1273,12 +1567,44 @@
               <td class="col-mobile-prices">${mobilePriceParts.join('')}${r.qty ? `<div style="font-size:11px;color:#64748b;">${esc(r.qty)}</div>` : ''}</td>
               <td class="col-note">${esc(r.note)}</td>
             </tr>`;
+
+            if (isOpen) {
+              const selectedTags = Array.isArray(issue.tags) ? issue.tags : [];
+              html += `<tr class="issue-drawer-row" data-drawer-id="${esc(r.id)}">
+                <td colspan="${drawerColSpan}">
+                  <div class="issue-drawer">
+                    <div class="issue-chips">
+                      ${ISSUE_TAGS.map(tag => `<button type="button" class="issue-chip ${selectedTags.includes(tag) ? 'active' : ''}" data-chip-row="${esc(r.id)}" data-tag="${esc(tag)}">${esc(tag)}</button>`).join('')}
+                    </div>
+                    <div class="issue-input-row">
+                      <input type="text" class="issue-note-input" data-note-row="${esc(r.id)}" placeholder="补充细节，如“标签实重 1.26kg”或“鸡蛋碎了 2 个”..." value="${esc(issue.note || '')}" />
+                      <div class="issue-drawer-actions">
+                        <button type="button" class="small issue-collapse-btn" data-collapse-row="${esc(r.id)}">收起</button>
+                        <button type="button" class="small danger issue-clear-btn" data-clear-row="${esc(r.id)}">取消标记</button>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>`;
+            }
           });
 
           html += `</tbody></table></section>`;
         });
 
-        if (doc.summaryRows.length > 0) {
+        if (renderedCategories === 0 && prefs.filter !== 'all') {
+          const emptyMap = {
+            unchecked: '太棒了，所有商品都已核对完毕。',
+            checked: '还没有已核对的商品。',
+            diff: '当前清单没有带价格差异的商品。',
+            issues: '当前没有标记为「待联系」的异常商品。'
+          };
+          html += `<div class="empty-state" style="padding:28px 16px;">
+            <p style="margin:0;">${emptyMap[prefs.filter] || '没有符合当前筛选条件的商品。'}</p>
+          </div>`;
+        }
+
+        if (doc.summaryRows.length > 0 && prefs.filter !== 'issues') {
           html += `<section class="cat-card">
             <div class="summary-head">${esc(doc.summaryTitle || '账单汇总与优惠券抵扣核对')}</div>
             <table class="list-table">
@@ -1301,7 +1627,7 @@
           html += `</tbody></table></section>`;
         }
 
-        if (doc.conclusions.length > 0) {
+        if (doc.conclusions.length > 0 && prefs.filter !== 'issues') {
           html += `<section class="conclusion-card">
             <div class="conclusion-title">${esc(doc.conclusionTitle || '对账核对结论')}</div>
             <ul>${doc.conclusions.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
@@ -1310,6 +1636,7 @@
 
         el.contentRoot.innerHTML = html;
 
+        // Bind row click for normal checking
         el.contentRoot.querySelectorAll('tr[data-row-id]').forEach(tr => {
           tr.addEventListener('click', () => {
             const id = tr.dataset.rowId;
@@ -1319,6 +1646,98 @@
           });
         });
 
+        // Bind subtle ! flag button
+        el.contentRoot.querySelectorAll('.flag-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.flagId;
+            const existing = state.issues[id];
+            if (!existing) {
+              state.issues[id] = { tags: [], note: '', open: true };
+            } else {
+              const hasContent = (existing.tags && existing.tags.length > 0) || (existing.note && existing.note.trim().length > 0);
+              if (!hasContent && existing.open) {
+                delete state.issues[id];
+              } else {
+                existing.open = !existing.open;
+              }
+            }
+            saveCurrent();
+            render();
+          });
+        });
+
+        // Bind clicking collapsed issue preview to re-open drawer
+        el.contentRoot.querySelectorAll('[data-expand-id]').forEach(node => {
+          node.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = node.dataset.expandId;
+            if (state.issues[id]) {
+              state.issues[id].open = true;
+              saveCurrent();
+              render();
+            }
+          });
+        });
+
+        // Bind issue reason chips (toggle in place, zero focus jump)
+        el.contentRoot.querySelectorAll('.issue-chip').forEach(chip => {
+          chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = chip.dataset.chipRow;
+            const tag = chip.dataset.tag;
+            const issue = state.issues[id];
+            if (!issue) return;
+            if (!Array.isArray(issue.tags)) issue.tags = [];
+            const idx = issue.tags.indexOf(tag);
+            if (idx === -1) {
+              issue.tags.push(tag);
+              chip.classList.add('active');
+            } else {
+              issue.tags.splice(idx, 1);
+              chip.classList.remove('active');
+            }
+            saveCurrent();
+          });
+        });
+
+        // Bind issue note input (auto-save without re-rendering)
+        el.contentRoot.querySelectorAll('.issue-note-input').forEach(input => {
+          input.addEventListener('click', (e) => e.stopPropagation());
+          input.addEventListener('input', () => {
+            const id = input.dataset.noteRow;
+            if (state.issues[id]) {
+              state.issues[id].note = input.value;
+              saveCurrent();
+            }
+          });
+        });
+
+        // Bind drawer collapse button
+        el.contentRoot.querySelectorAll('.issue-collapse-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.collapseRow;
+            if (state.issues[id]) {
+              state.issues[id].open = false;
+              saveCurrent();
+              render();
+            }
+          });
+        });
+
+        // Bind drawer clear/unflag button
+        el.contentRoot.querySelectorAll('.issue-clear-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.clearRow;
+            delete state.issues[id];
+            saveCurrent();
+            render();
+          });
+        });
+
+        // Bind category select-all
         el.contentRoot.querySelectorAll('.cat-toggle-btn').forEach(btn => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -1337,6 +1756,7 @@
         if (!clean) return;
         state.rawText = clean;
         state.checked = {};
+        state.issues = {};
         state.currentId = null;
 
         if (saveToLibrary) {
@@ -1344,7 +1764,14 @@
           const id = 'list_' + Date.now();
           state.currentId = id;
           const list = getSavedLists();
-          list.unshift({ id, title: doc.title || '未命名清单', rawText: clean, checked: {}, updatedAt: Date.now() });
+          list.unshift({
+            id,
+            title: doc.title || '未命名清单',
+            rawText: clean,
+            checked: {},
+            issues: {},
+            updatedAt: Date.now()
+          });
           setSavedLists(list);
         }
 
@@ -1370,10 +1797,11 @@
             const d = new Date(item.updatedAt || Date.now());
             const ts = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
             const doneCount = Object.values(item.checked || {}).filter(Boolean).length;
+            const issCount = Object.keys(item.issues || {}).length;
             return `<div class="saved-item">
               <div class="saved-item-info" data-open-id="${esc(item.id)}">
                 <div class="saved-item-title">${esc(item.title)}</div>
-                <div class="saved-item-meta">更新于 ${ts} · 已核对 ${doneCount} 项</div>
+                <div class="saved-item-meta">更新于 ${ts} · 已核对 ${doneCount} 项${issCount > 0 ? ` · <span style="color:#dc2626;font-weight:600;">待联系 ${issCount} 项</span>` : ''}</div>
               </div>
               <button class="small danger" data-del-id="${esc(item.id)}">删除</button>
             </div>`;
@@ -1383,7 +1811,12 @@
             node.onclick = () => {
               const target = getSavedLists().find(x => x.id === node.dataset.openId);
               if (target) {
-                state = { rawText: target.rawText, checked: target.checked || {}, currentId: target.id };
+                state = {
+                  rawText: target.rawText,
+                  checked: target.checked || {},
+                  issues: target.issues || {},
+                  currentId: target.id
+                };
                 saveCurrent();
                 el.savedModal.classList.remove('open');
                 render();
@@ -1422,7 +1855,7 @@
       el.chkCompact.onchange = () => { prefs.compact = el.chkCompact.checked; savePrefs(); render(); };
 
       el.btnReset.onclick = () => {
-        if (!confirm('确定清空当前清单的所有勾选记录吗？')) return;
+        if (!confirm('确定清空当前清单的所有勾选记录吗？（已标记的「待联系」异常项会保留）')) return;
         state.checked = {};
         saveCurrent();
         render();
